@@ -1,0 +1,60 @@
+// Firestore Security Rules
+// Add these rules to your Firebase Console → Firestore Database → Rules tab
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Allow anyone to read and write distributor data (for demo)
+    // In production, implement proper authentication
+    match /distributors/{document=**} {
+      allow read, write: if true;
+    }
+    
+    // Audit logs - readonly for users
+    match /auditLogs/{document=**} {
+      allow read: if true;
+      allow create: if true;
+      allow update, delete: if false;
+    }
+  }
+}
+
+// PRODUCTION RULES (use these for security):
+/*
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Only authenticated users can access distributor data
+    match /distributors/{uid}/{document=**} {
+      allow read, write: if request.auth.uid == uid;
+    }
+    
+    // Audit logs - only authenticated users
+    match /auditLogs/{uid}/{document=**} {
+      allow read: if request.auth.uid == uid;
+      allow create: if request.auth.uid == uid;
+      allow update, delete: if false;
+    }
+  }
+}
+*/
+
+// EXPLANATION OF RULES:
+// 
+// Development Rules:
+// - Allow anyone to read and write to /distributors collection
+// - Allow anyone to read and create /auditLogs
+// - No one can update or delete audit logs (immutable)
+//
+// Production Rules:
+// - Only authenticated users can access their own data
+// - Uses {uid} to organize data by user
+// - Audit logs are append-only (create but no delete/update)
+// - Stronger security and data isolation
+//
+// To implement authentication in production:
+// 1. Enable Authentication in Firebase Console
+// 2. Use firebase/auth in your React app
+// 3. Update rules to verify request.auth.uid
