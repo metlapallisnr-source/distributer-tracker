@@ -178,8 +178,7 @@ export const distributorAPI = {
       // Get audit logs
       const auditQuery = query(
         collection(db, AUDIT_LOGS_COLLECTION),
-        where('distributor_id', '==', id),
-        orderBy('created_at', 'desc')
+        where('distributor_id', '==', id)
       );
 
       const auditSnapshot = await getDocs(auditQuery);
@@ -188,6 +187,9 @@ export const distributorAPI = {
         ...doc.data(),
         created_at: doc.data().created_at?.toDate?.() || new Date()
       }));
+
+      // Sort client-side desc to avoid composite index requirements
+      history.sort((a, b) => b.created_at - a.created_at);
 
       return {
         success: true,
